@@ -86,6 +86,7 @@ BetterTrumpet.exe --set-default "Headphones"
 | `save <name> [flags]` | Save the current setup as a QuickTrumpet preset | Yes |
 | `preset next` / `preset prev` | Apply the next/previous QuickTrumpet preset | Yes |
 | `--watch` | Snapshot all devices/apps with timestamp | Yes |
+| `ducking [on\|off\|toggle\|status]` | Switch automatic ducking and show its state | Yes |
 
 ---
 
@@ -585,6 +586,37 @@ BetterTrumpet.exe --watch
       ]
     }
   ]
+}
+```
+
+---
+
+### `ducking`
+
+Switches automatic ducking (see [DUCKING.md](DUCKING.md)) and reports its live state. Without an argument it only reports.
+
+```
+bt.cmd ducking on
+bt.cmd ducking off
+bt.cmd ducking toggle
+bt.cmd ducking status
+```
+
+```json
+{
+  "enabled": true,
+  "ducking": true,
+  "triggerPlaying": true,
+  "triggerPeak": 0.214,
+  "duckedSessions": 2,
+  "windowsCommunicationDucking": false,
+  "levelPercent": 20,
+  "thresholdPercent": 3,
+  "minDurationMs": 600,
+  "releaseDelayMs": 1500,
+  "fadeMs": 250,
+  "triggers": ["telegram"],
+  "neverDuck": []
 }
 ```
 

@@ -103,6 +103,7 @@ namespace EarTrumpet.CLI
                 case "import-settings":
                 case "ping":
                 case "doctor":
+                case "ducking":
                 case "batch":
                 case "volume":
                 case "mode":
@@ -199,6 +200,7 @@ namespace EarTrumpet.CLI
             Console.WriteLine("  --import-settings <path>                Import settings from .btsettings file");
             Console.WriteLine("  --ping                                  Check if BetterTrumpet is running");
             Console.WriteLine("  doctor                                  Diagnose CLI/audio readiness (JSON)");
+            Console.WriteLine("  ducking [on|off|toggle|status]          Automatic ducking for trigger apps (Telegram)");
             Console.WriteLine("  batch <commands...>                     Run multiple CLI commands sequentially");
             Console.WriteLine("  resolve-apps QUERY [QUERY...]           Resolve app names for automation");
             Console.WriteLine("  rule preview --keep APP=VOL --others VOL Preview an app volume rule");

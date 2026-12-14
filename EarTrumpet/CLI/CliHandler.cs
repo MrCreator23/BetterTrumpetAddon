@@ -33,6 +33,7 @@ namespace EarTrumpet.CLI
     ///   list-profiles                               → [{"name":"...","devices":2,"createdAt":"..."}]
     ///   apply-profile NAME                          → {"ok":true,"name":"..."}
     ///   check-update                                → {"updateAvailable":true,"latestVersion":"3.1.0","releaseUrl":"..."}
+    ///   ducking [on|off|toggle|status]              → {"enabled":true,"ducking":false,...}
     ///   watch                                       → streams JSON events until client disconnects
     /// </summary>
     public class CliHandler
@@ -133,6 +134,9 @@ namespace EarTrumpet.CLI
 
                     case "doctor":
                         return DispatchToUI(() => Doctor());
+
+                    case "ducking":
+                        return DispatchToUI(() => Ducking(args));
 
                     case "batch":
                         return Batch(args);
@@ -1512,6 +1516,7 @@ namespace EarTrumpet.CLI
                 case "watch":
                 case "check-update":
                 case "doctor":
+                case "ducking":
                 case "volume":
                 case "mode":
                     return true;
@@ -1696,6 +1701,57 @@ namespace EarTrumpet.CLI
 
             dispatcher.Invoke(() => { result = action(); });
             return result;
+        }
+
+        // ducking [on|off|toggle|status]: switches the automatic ducking module and reports its state.
+        private string Ducking(List<string> args)
+        {
+            var settings = _getSettings();
+            if (settings == null) return Error("settings not ready");
+
+            var verb = args.Count > 0 ? TrimCommandPrefix(args[0]).ToLowerInvariant() : "status";
+            switch (verb)
+            {
+                case "on":
+                case "enable":
+                case "true":
+                case "1":
+                    settings.UseDucking = true;
+                    EarTrumpet.Ducking.DuckingService.SeedDefaultTrigger(settings);
+                    break;
+                case "off":
+                case "disable":
+                case "false":
+                case "0":
+                    settings.UseDucking = false;
+                    break;
+                case "toggle":
+                    settings.UseDucking = !settings.UseDucking;
+                    EarTrumpet.Ducking.DuckingService.SeedDefaultTrigger(settings);
+                    break;
+                case "status":
+                    break;
+                default:
+                    return Error("usage: ducking [on|off|toggle|status]");
+            }
+
+            var service = EarTrumpet.Ducking.DuckingService.Current;
+            return JsonConvert.SerializeObject(new
+            {
+                enabled = settings.UseDucking,
+                ducking = service?.IsDucking ?? false,
+                triggerPlaying = service?.IsTriggerPlaying ?? false,
+                triggerPeak = Math.Round(service?.LastTriggerPeak ?? 0f, 3),
+                duckedSessions = service?.DuckedSessionCount ?? 0,
+                windowsCommunicationDucking = service?.IsWindowsDuckingActive ?? false,
+                levelPercent = settings.DuckingLevelPercent,
+                thresholdPercent = settings.DuckingThresholdPercent,
+                minDurationMs = settings.DuckingMinDurationMs,
+                releaseDelayMs = settings.DuckingReleaseDelayMs,
+                fadeMs = settings.DuckingFadeMs,
+                triggers = settings.GetAppRules().Where(rule => rule.DuckingTrigger).Select(rule => rule.ExeName).ToArray(),
+                neverDuck = settings.GetAppRules().Where(rule => rule.DuckingExempt).Select(rule => rule.ExeName).ToArray(),
+            });
         }
 
         private static string Error(string message)

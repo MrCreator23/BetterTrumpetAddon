@@ -46,6 +46,7 @@ namespace EarTrumpet
         private ShellNotifyIcon _trayIcon;
         private TaskbarIconSource _trayIconSource;
         private FocusLostService _focusLostService;
+        private Ducking.DuckingService _duckingService;
         private string _lastNotifiedDeviceId;
         private WindowHolder _mixerWindow;
         private WindowHolder _settingsWindow;
@@ -346,6 +347,9 @@ namespace EarTrumpet
             _focusLostService = new FocusLostService(CollectionViewModel, Settings);
             _focusLostService.Start();
             Exit += (_, __) => _focusLostService.Stop();
+            _duckingService = new Ducking.DuckingService(_deviceManager, Settings);
+            _duckingService.Start();
+            Exit += (_, __) => _duckingService.Stop();
 
             // The volume tick plays on its own thread; start it (and create its player there)
             // once startup is idle so the first tick of a launch neither stalls nor lags.

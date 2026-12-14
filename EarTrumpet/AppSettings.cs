@@ -125,6 +125,10 @@ namespace EarTrumpet
             public bool IsPinned { get; set; }
             public bool HardMuted { get; set; }
             public bool FocusLostEnabled { get; set; }
+            /// <summary>When this app plays sound, other apps are ducked.</summary>
+            public bool DuckingTrigger { get; set; }
+            /// <summary>This app is never ducked.</summary>
+            public bool DuckingExempt { get; set; }
             public VolumeRuleMode VolumeMode { get; set; }
             public int VolumePercent { get; set; }
             public DateTime CreatedAtUtc { get; set; }
@@ -135,7 +139,7 @@ namespace EarTrumpet
             public bool HasVolumeRule => VolumeMode != VolumeRuleMode.None;
 
             [Newtonsoft.Json.JsonIgnore]
-            public bool HasActiveBehavior => HardMuted || FocusLostEnabled || VolumeMode != VolumeRuleMode.None;
+            public bool HasActiveBehavior => HardMuted || FocusLostEnabled || DuckingTrigger || DuckingExempt || VolumeMode != VolumeRuleMode.None;
         }
 
         // Legacy shape, only deserialized during the one-shot migration.
@@ -838,6 +842,44 @@ namespace EarTrumpet
             });
         }
 
+        public void SetAppDuckingTrigger(
+            string exeName,
+            bool enabled,
+            string displayName = null,
+            string iconPath = null,
+            bool? isDesktopApp = null)
+        {
+            UpdateRule(exeName, displayName, iconPath, isDesktopApp, rule =>
+            {
+                if (rule.DuckingTrigger == enabled)
+                {
+                    return false;
+                }
+
+                rule.DuckingTrigger = enabled;
+                return true;
+            });
+        }
+
+        public void SetAppDuckingExempt(
+            string exeName,
+            bool enabled,
+            string displayName = null,
+            string iconPath = null,
+            bool? isDesktopApp = null)
+        {
+            UpdateRule(exeName, displayName, iconPath, isDesktopApp, rule =>
+            {
+                if (rule.DuckingExempt == enabled)
+                {
+                    return false;
+                }
+
+                rule.DuckingExempt = enabled;
+                return true;
+            });
+        }
+
         public void SetAppVolumeRule(
             string exeName,
             VolumeRuleMode mode,
@@ -1089,6 +1131,8 @@ namespace EarTrumpet
                     IsPinned = true,
                     HardMuted = entry.HardMuted,
                     FocusLostEnabled = entry.FocusLostEnabled,
+                    DuckingTrigger = entry.DuckingTrigger,
+                    DuckingExempt = entry.DuckingExempt,
                     VolumeMode = mode,
                     VolumePercent = percent,
                     CreatedAtUtc = entry.CreatedAtUtc,
@@ -1111,6 +1155,8 @@ namespace EarTrumpet
                 IsPinned = entry.IsPinned,
                 HardMuted = entry.HardMuted,
                 FocusLostEnabled = entry.FocusLostEnabled,
+                DuckingTrigger = entry.DuckingTrigger,
+                DuckingExempt = entry.DuckingExempt,
                 VolumeMode = entry.VolumeMode,
                 VolumePercent = entry.VolumePercent,
                 CreatedAtUtc = entry.CreatedAtUtc,
@@ -2034,6 +2080,63 @@ namespace EarTrumpet
         {
             get => _settings.Get("FocusLostSelectedAppsOnly", false);
             set => _settings.Set("FocusLostSelectedAppsOnly", value);
+        }
+
+        // Automatic ducking (EarTrumpet.Ducking). Trigger and exempt apps are app rules.
+        public bool UseDucking
+        {
+            get => _settings.Get("UseDucking", false);
+            set => _settings.Set("UseDucking", value);
+        }
+
+        public int DuckingLevelPercent
+        {
+            get => Ducking.DuckingPolicy.ClampLevelPercent(_settings.Get("DuckingLevelPercent", Ducking.DuckingPolicy.DefaultLevelPercent));
+            set => _settings.Set("DuckingLevelPercent", Ducking.DuckingPolicy.ClampLevelPercent(value));
+        }
+
+        public int DuckingThresholdPercent
+        {
+            get => Ducking.DuckingPolicy.ClampThresholdPercent(_settings.Get("DuckingThresholdPercent", Ducking.DuckingPolicy.DefaultThresholdPercent));
+            set => _settings.Set("DuckingThresholdPercent", Ducking.DuckingPolicy.ClampThresholdPercent(value));
+        }
+
+        public int DuckingMinDurationMs
+        {
+            get => Ducking.DuckingPolicy.ClampMinDurationMs(_settings.Get("DuckingMinDurationMs", Ducking.DuckingPolicy.DefaultMinDurationMs));
+            set => _settings.Set("DuckingMinDurationMs", Ducking.DuckingPolicy.ClampMinDurationMs(value));
+        }
+
+        public int DuckingReleaseDelayMs
+        {
+            get => Ducking.DuckingPolicy.ClampReleaseDelayMs(_settings.Get("DuckingReleaseDelayMs", Ducking.DuckingPolicy.DefaultReleaseDelayMs));
+            set => _settings.Set("DuckingReleaseDelayMs", Ducking.DuckingPolicy.ClampReleaseDelayMs(value));
+        }
+
+        public int DuckingFadeMs
+        {
+            get => Ducking.DuckingPolicy.ClampFadeMs(_settings.Get("DuckingFadeMs", Ducking.DuckingPolicy.DefaultFadeMs));
+            set => _settings.Set("DuckingFadeMs", Ducking.DuckingPolicy.ClampFadeMs(value));
+        }
+
+        /// <summary>Hold off while Windows' own communications ducking is lowering apps.</summary>
+        public bool DuckingDeferToWindows
+        {
+            get => _settings.Get("DuckingDeferToWindows", true);
+            set => _settings.Set("DuckingDeferToWindows", value);
+        }
+
+        public bool DuckingIncludeSystemSounds
+        {
+            get => _settings.Get("DuckingIncludeSystemSounds", false);
+            set => _settings.Set("DuckingIncludeSystemSounds", value);
+        }
+
+        /// <summary>Set once the default trigger (Telegram) was added, so removing it sticks.</summary>
+        public bool DuckingDefaultsSeeded
+        {
+            get => _settings.Get("DuckingDefaultsSeeded", false);
+            set => _settings.Set("DuckingDefaultsSeeded", value);
         }
 
         public WINDOWPLACEMENT? SettingsWindowPlacement

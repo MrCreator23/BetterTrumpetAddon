@@ -294,3 +294,6 @@ nul
 
 # Local skill notes (not part of the repo)
 /Skills/
+
+# Output of build-ducking.bat / build-portable.ps1
+/dist/

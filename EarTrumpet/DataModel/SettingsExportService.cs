@@ -98,6 +98,14 @@ namespace EarTrumpet.DataModel
                 ["FocusLostAttenuatePercent"] = settings.FocusLostAttenuatePercent,
                 ["FocusLostFadeDurationMs"] = settings.FocusLostFadeDurationMs,
                 ["FocusLostSelectedAppsOnly"] = settings.FocusLostSelectedAppsOnly,
+                ["UseDucking"] = settings.UseDucking,
+                ["DuckingLevelPercent"] = settings.DuckingLevelPercent,
+                ["DuckingThresholdPercent"] = settings.DuckingThresholdPercent,
+                ["DuckingMinDurationMs"] = settings.DuckingMinDurationMs,
+                ["DuckingReleaseDelayMs"] = settings.DuckingReleaseDelayMs,
+                ["DuckingFadeMs"] = settings.DuckingFadeMs,
+                ["DuckingDeferToWindows"] = settings.DuckingDeferToWindows,
+                ["DuckingIncludeSystemSounds"] = settings.DuckingIncludeSystemSounds,
 
                 // Per-app rules (hard mute + volume rules)
                 ["AppRulesJson"] = settings.AppRulesJson,
@@ -271,6 +279,14 @@ namespace EarTrumpet.DataModel
             TrySet(data, "FocusLostAttenuatePercent", (int v) => settings.FocusLostAttenuatePercent = v);
             TrySet(data, "FocusLostFadeDurationMs", (int v) => settings.FocusLostFadeDurationMs = v);
             TrySet(data, "FocusLostSelectedAppsOnly", (bool v) => settings.FocusLostSelectedAppsOnly = v);
+            TrySet(data, "UseDucking", (bool v) => settings.UseDucking = v);
+            TrySet(data, "DuckingLevelPercent", (int v) => settings.DuckingLevelPercent = v);
+            TrySet(data, "DuckingThresholdPercent", (int v) => settings.DuckingThresholdPercent = v);
+            TrySet(data, "DuckingMinDurationMs", (int v) => settings.DuckingMinDurationMs = v);
+            TrySet(data, "DuckingReleaseDelayMs", (int v) => settings.DuckingReleaseDelayMs = v);
+            TrySet(data, "DuckingFadeMs", (int v) => settings.DuckingFadeMs = v);
+            TrySet(data, "DuckingDeferToWindows", (bool v) => settings.DuckingDeferToWindows = v);
+            TrySet(data, "DuckingIncludeSystemSounds", (bool v) => settings.DuckingIncludeSystemSounds = v);
 
             // Hotkeys
             TrySetHotkey(data, "FlyoutHotkey", h => settings.FlyoutHotkey = h);

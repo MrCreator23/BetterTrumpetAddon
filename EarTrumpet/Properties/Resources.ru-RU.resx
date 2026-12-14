@@ -665,4 +665,70 @@
     <comment>Community setting: Changes the volume slider value scale to/from linear and logarithmic scale.
 </comment>
   </data>
+  <data name="SettingsDucking" xml:space="preserve">
+    <value>Автоприглушение</value>
+  </data>
+  <data name="SettingsDuckingDesc" xml:space="preserve">
+    <value>Приглушать другие приложения, пока играет голосовое или видеосообщение</value>
+  </data>
+  <data name="SettingsUseDucking" xml:space="preserve">
+    <value>Приглушать другие приложения, когда звучит приложение-триггер</value>
+  </data>
+  <data name="SettingsUseDuckingDesc" xml:space="preserve">
+    <value>При первом включении Telegram добавляется как триггер.</value>
+  </data>
+  <data name="SettingsDuckingLevel" xml:space="preserve">
+    <value>Громкость при приглушении</value>
+  </data>
+  <data name="SettingsDuckingLevelHint" xml:space="preserve">
+    <value>Доля от собственной громкости каждого приложения. 20% значит тише на 80%.</value>
+  </data>
+  <data name="SettingsDuckingThreshold" xml:space="preserve">
+    <value>Порог чувствительности</value>
+  </data>
+  <data name="SettingsDuckingThresholdHint" xml:space="preserve">
+    <value>Уровень сигнала триггера, выше которого звук считается звучащим. Увеличьте, если срабатывает от тихих звуков.</value>
+  </data>
+  <data name="SettingsDuckingMinDuration" xml:space="preserve">
+    <value>Минимальная длительность звука</value>
+  </data>
+  <data name="SettingsDuckingMinDurationHint" xml:space="preserve">
+    <value>Более короткие звуки, например уведомления, не приглушают.</value>
+  </data>
+  <data name="SettingsDuckingReleaseDelay" xml:space="preserve">
+    <value>Возврат после тишины</value>
+  </data>
+  <data name="SettingsDuckingReleaseDelayHint" xml:space="preserve">
+    <value>Сколько триггер должен молчать, прежде чем громкость вернётся.</value>
+  </data>
+  <data name="SettingsDuckingFade" xml:space="preserve">
+    <value>Длительность плавного перехода</value>
+  </data>
+  <data name="SettingsDuckingFadeHint" xml:space="preserve">
+    <value>0 мс меняет громкость мгновенно.</value>
+  </data>
+  <data name="SettingsDuckingDeferToWindows" xml:space="preserve">
+    <value>Не приглушать во время звонков, если это делает Windows</value>
+  </data>
+  <data name="SettingsDuckingDeferToWindowsHint" xml:space="preserve">
+    <value>Чтобы звук не приглушался дважды, когда включено приглушение Windows (Параметры звука, вкладка «Связь»).</value>
+  </data>
+  <data name="SettingsDuckingIncludeSystemSounds" xml:space="preserve">
+    <value>Приглушать и системные звуки</value>
+  </data>
+  <data name="SettingsDuckingTriggers" xml:space="preserve">
+    <value>Приложения-триггеры</value>
+  </data>
+  <data name="SettingsDuckingTriggersHint" xml:space="preserve">
+    <value>Настраиваются в «Правилах приложений»: включите «Запускает приглушение» или «Никогда не приглушать».</value>
+  </data>
+  <data name="SettingsDuckingNoTriggers" xml:space="preserve">
+    <value>Триггеров пока нет</value>
+  </data>
+  <data name="AppRulesDuckingTriggerText" xml:space="preserve">
+    <value>Запускает приглушение</value>
+  </data>
+  <data name="AppRulesDuckingExemptText" xml:space="preserve">
+    <value>Никогда не приглушать</value>
+  </data>
 </root>
