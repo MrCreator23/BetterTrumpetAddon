@@ -432,6 +432,32 @@ namespace EarTrumpet.UI.Views
                 case "focusLostSelectedAppsOnly":
                     App.Settings.FocusLostSelectedAppsOnly = valueElement.GetBoolean();
                     break;
+                case "useDucking":
+                    App.Settings.UseDucking = valueElement.GetBoolean();
+                    // Add the default trigger now, so the rule list in this state already shows it.
+                    Ducking.DuckingService.SeedDefaultTrigger(App.Settings);
+                    break;
+                case "duckingLevelPercent":
+                    App.Settings.DuckingLevelPercent = valueElement.GetInt32();
+                    break;
+                case "duckingThresholdPercent":
+                    App.Settings.DuckingThresholdPercent = valueElement.GetInt32();
+                    break;
+                case "duckingMinDurationMs":
+                    App.Settings.DuckingMinDurationMs = valueElement.GetInt32();
+                    break;
+                case "duckingReleaseDelayMs":
+                    App.Settings.DuckingReleaseDelayMs = valueElement.GetInt32();
+                    break;
+                case "duckingFadeMs":
+                    App.Settings.DuckingFadeMs = valueElement.GetInt32();
+                    break;
+                case "duckingDeferToWindows":
+                    App.Settings.DuckingDeferToWindows = valueElement.GetBoolean();
+                    break;
+                case "duckingIncludeSystemSounds":
+                    App.Settings.DuckingIncludeSystemSounds = valueElement.GetBoolean();
+                    break;
                 case "showQuickTrumpetConfirmation":
                     App.Settings.ShowQuickTrumpetConfirmation = valueElement.GetBoolean();
                     break;
@@ -782,6 +808,18 @@ namespace EarTrumpet.UI.Views
                     ["focusLostFade"] = R("SettingsFocusLostFade"), ["focusLostFadeHint"] = R("SettingsFocusLostFadeHint"),
                     ["focusLostScope"] = R("SettingsFocusLostScope"), ["focusLostAllApps"] = R("SettingsFocusLostAllApps"),
                     ["focusLostSelectedApps"] = R("SettingsFocusLostSelectedApps"), ["focusLostSelectedHint"] = R("SettingsFocusLostSelectedHint"),
+                    ["duckingTitle"] = R("SettingsDucking"), ["duckingDescription"] = R("SettingsDuckingDesc"),
+                    ["useDucking"] = R("SettingsUseDucking"), ["useDuckingDescription"] = R("SettingsUseDuckingDesc"),
+                    ["duckingLevel"] = R("SettingsDuckingLevel"), ["duckingLevelHint"] = R("SettingsDuckingLevelHint"),
+                    ["duckingThreshold"] = R("SettingsDuckingThreshold"), ["duckingThresholdHint"] = R("SettingsDuckingThresholdHint"),
+                    ["duckingMinDuration"] = R("SettingsDuckingMinDuration"), ["duckingMinDurationHint"] = R("SettingsDuckingMinDurationHint"),
+                    ["duckingReleaseDelay"] = R("SettingsDuckingReleaseDelay"), ["duckingReleaseDelayHint"] = R("SettingsDuckingReleaseDelayHint"),
+                    ["duckingFade"] = R("SettingsDuckingFade"), ["duckingFadeHint"] = R("SettingsDuckingFadeHint"),
+                    ["duckingDeferToWindows"] = R("SettingsDuckingDeferToWindows"), ["duckingDeferToWindowsHint"] = R("SettingsDuckingDeferToWindowsHint"),
+                    ["duckingIncludeSystemSounds"] = R("SettingsDuckingIncludeSystemSounds"),
+                    ["duckingTriggersLabel"] = R("SettingsDuckingTriggers"), ["duckingTriggersHint"] = R("SettingsDuckingTriggersHint"),
+                    ["duckingTriggerRule"] = R("AppRulesDuckingTriggerText"), ["duckingExemptRule"] = R("AppRulesDuckingExemptText"),
+                    ["duckingNoTriggers"] = R("SettingsDuckingNoTriggers"),
                     ["recordShortcut"] = R("WebSettingsRecordShortcut"), ["clearShortcut"] = R("WebSettingsClearShortcut"),
                     ["deviceShortcuts"] = R("WebSettingsDeviceShortcuts"), ["deviceShortcutsDesc"] = R("WebSettingsDeviceShortcutsDesc"),
                     ["defaultDeviceBadge"] = R("WebSettingsDefaultDeviceBadge"),
@@ -903,6 +941,14 @@ namespace EarTrumpet.UI.Views
                     focusLostAttenuatePercent = App.Settings.FocusLostAttenuatePercent,
                     focusLostFadeDurationMs = App.Settings.FocusLostFadeDurationMs,
                     focusLostSelectedAppsOnly = App.Settings.FocusLostSelectedAppsOnly,
+                    useDucking = App.Settings.UseDucking,
+                    duckingLevelPercent = App.Settings.DuckingLevelPercent,
+                    duckingThresholdPercent = App.Settings.DuckingThresholdPercent,
+                    duckingMinDurationMs = App.Settings.DuckingMinDurationMs,
+                    duckingReleaseDelayMs = App.Settings.DuckingReleaseDelayMs,
+                    duckingFadeMs = App.Settings.DuckingFadeMs,
+                    duckingDeferToWindows = App.Settings.DuckingDeferToWindows,
+                    duckingIncludeSystemSounds = App.Settings.DuckingIncludeSystemSounds,
                     showQuickTrumpetConfirmation = App.Settings.ShowQuickTrumpetConfirmation,
                     quickTrumpetNotificationSeconds = App.Settings.QuickTrumpetNotificationSeconds,
                     mediaPopupEnabled = App.Settings.MediaPopupEnabled,
@@ -947,7 +993,7 @@ namespace EarTrumpet.UI.Views
                     profiles = profiles?.Profiles.Select((profile, index) => BuildProfile(profile, index, audio)).ToArray() ?? Array.Empty<object>(),
                     audio = audio.Payload,
                     selectedProfileIndex = profiles?.SelectedProfile == null ? -1 : profiles.Profiles.IndexOf(profiles.SelectedProfile),
-                    appRules = App.Settings.GetAppRules().Select(rule => new { rule.ExeName, rule.DisplayName, rule.HardMuted, focusLost = rule.FocusLostEnabled, volumeMode = (int)rule.VolumeMode, rule.VolumePercent }),
+                    appRules = App.Settings.GetAppRules().Select(rule => new { rule.ExeName, rule.DisplayName, rule.HardMuted, focusLost = rule.FocusLostEnabled, duckTrigger = rule.DuckingTrigger, duckExempt = rule.DuckingExempt, volumeMode = (int)rule.VolumeMode, rule.VolumePercent }),
                     folderRules = App.Settings.GetFolderVolumeRules().Select(rule => new { rule.Id, rule.FolderPath, rule.VolumePercent }),
                     themes = colors?.AvailableThemes.Concat(colors.CustomThemes).GroupBy(theme => theme.Name).Select(group => group.First()).Select(theme => new
                     {
@@ -1241,10 +1287,15 @@ namespace EarTrumpet.UI.Views
 
             var hardMuted = message.TryGetProperty("hardMuted", out _) ? GetBoolean(message, "hardMuted") : existing.HardMuted;
             var focusLost = message.TryGetProperty("focusLost", out _) ? GetBoolean(message, "focusLost") : existing.FocusLostEnabled;
+            var duckTrigger = message.TryGetProperty("duckTrigger", out _) ? GetBoolean(message, "duckTrigger") : existing.DuckingTrigger;
+            var duckExempt = message.TryGetProperty("duckExempt", out _) ? GetBoolean(message, "duckExempt") : existing.DuckingExempt;
             var mode = message.TryGetProperty("volumeMode", out _) ? GetInt32(message, "volumeMode") : (int)existing.VolumeMode;
             var volume = message.TryGetProperty("volumePercent", out _) ? GetInt32(message, "volumePercent") : existing.VolumePercent;
             App.Settings.SetAppHardMuted(exeName, hardMuted, existing.DisplayName);
             App.Settings.SetAppFocusLost(exeName, focusLost, existing.DisplayName);
+            // A trigger is never ducked anyway, and "never duck" on a trigger would only confuse.
+            App.Settings.SetAppDuckingTrigger(exeName, duckTrigger, existing.DisplayName);
+            App.Settings.SetAppDuckingExempt(exeName, duckExempt && !duckTrigger, existing.DisplayName);
             App.Settings.SetAppVolumeRule(exeName, (AppSettings.VolumeRuleMode)Math.Max(0, Math.Min(2, mode)), Math.Max(0, Math.Min(100, volume)), existing.DisplayName);
         }
 

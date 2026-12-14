@@ -17,6 +17,14 @@ export type SettingKey =
   | "focusLostAttenuatePercent"
   | "focusLostFadeDurationMs"
   | "focusLostSelectedAppsOnly"
+  | "useDucking"
+  | "duckingLevelPercent"
+  | "duckingThresholdPercent"
+  | "duckingMinDurationMs"
+  | "duckingReleaseDelayMs"
+  | "duckingFadeMs"
+  | "duckingDeferToWindows"
+  | "duckingIncludeSystemSounds"
   | "showQuickTrumpetConfirmation"
   | "quickTrumpetNotificationSeconds"
   | "mediaPopupEnabled"
@@ -154,6 +162,10 @@ export interface AppRule {
   displayName: string;
   hardMuted: boolean;
   focusLost: boolean;
+  /** This app's sound ducks the others. */
+  duckTrigger: boolean;
+  /** This app is never ducked. */
+  duckExempt: boolean;
   volumeMode: number;
   volumePercent: number;
 }

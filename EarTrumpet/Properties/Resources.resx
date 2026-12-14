@@ -2364,4 +2364,70 @@ Details: {0}</value>
   <data name="WebSettingsLanguageSystem" xml:space="preserve">
     <value>Same as Windows</value>
   </data>
+  <data name="SettingsDucking" xml:space="preserve">
+    <value>Automatic ducking</value>
+  </data>
+  <data name="SettingsDuckingDesc" xml:space="preserve">
+    <value>Lower other apps while a voice or video message plays</value>
+  </data>
+  <data name="SettingsUseDucking" xml:space="preserve">
+    <value>Duck other apps while a trigger app plays sound</value>
+  </data>
+  <data name="SettingsUseDuckingDesc" xml:space="preserve">
+    <value>Telegram is added as a trigger the first time this is turned on.</value>
+  </data>
+  <data name="SettingsDuckingLevel" xml:space="preserve">
+    <value>Ducked volume</value>
+  </data>
+  <data name="SettingsDuckingLevelHint" xml:space="preserve">
+    <value>Share of each app's own volume while ducked. 20% means 80% quieter.</value>
+  </data>
+  <data name="SettingsDuckingThreshold" xml:space="preserve">
+    <value>Sensitivity threshold</value>
+  </data>
+  <data name="SettingsDuckingThresholdHint" xml:space="preserve">
+    <value>Peak level the trigger app must exceed. Raise it if quiet sounds start ducking.</value>
+  </data>
+  <data name="SettingsDuckingMinDuration" xml:space="preserve">
+    <value>Minimum sound length</value>
+  </data>
+  <data name="SettingsDuckingMinDurationHint" xml:space="preserve">
+    <value>Shorter sounds, such as notifications, never duck.</value>
+  </data>
+  <data name="SettingsDuckingReleaseDelay" xml:space="preserve">
+    <value>Restore after silence</value>
+  </data>
+  <data name="SettingsDuckingReleaseDelayHint" xml:space="preserve">
+    <value>How long the trigger must stay quiet before volumes come back.</value>
+  </data>
+  <data name="SettingsDuckingFade" xml:space="preserve">
+    <value>Fade duration</value>
+  </data>
+  <data name="SettingsDuckingFadeHint" xml:space="preserve">
+    <value>0 ms changes volume instantly.</value>
+  </data>
+  <data name="SettingsDuckingDeferToWindows" xml:space="preserve">
+    <value>Hold off during calls when Windows ducks</value>
+  </data>
+  <data name="SettingsDuckingDeferToWindowsHint" xml:space="preserve">
+    <value>Avoids lowering apps twice when Windows communications ducking is on (Sound settings, Communications tab).</value>
+  </data>
+  <data name="SettingsDuckingIncludeSystemSounds" xml:space="preserve">
+    <value>Duck system sounds too</value>
+  </data>
+  <data name="SettingsDuckingTriggers" xml:space="preserve">
+    <value>Trigger apps</value>
+  </data>
+  <data name="SettingsDuckingTriggersHint" xml:space="preserve">
+    <value>Set in App rules: turn on "Triggers ducking" for an app, or "Never duck" to leave an app alone.</value>
+  </data>
+  <data name="SettingsDuckingNoTriggers" xml:space="preserve">
+    <value>No trigger apps yet</value>
+  </data>
+  <data name="AppRulesDuckingTriggerText" xml:space="preserve">
+    <value>Triggers ducking</value>
+  </data>
+  <data name="AppRulesDuckingExemptText" xml:space="preserve">
+    <value>Never duck</value>
+  </data>
 </root>

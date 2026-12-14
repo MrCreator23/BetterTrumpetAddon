@@ -775,7 +775,36 @@ function ProfilesPage({ payload, styles, action, setSetting }: PageProps) {
   </>;
 }
 
-function RulesPage({ payload, styles, action }: PageProps) {
+/** Automatic ducking: global switches here, trigger/exempt apps are per-app rules below. */
+function DuckingSection({ payload, styles, setSetting }: { payload: SettingsPayload; styles: Styles; setSetting: SetSetting }) {
+  const enabled = Boolean(payload.values.useDucking);
+  const triggers = payload.collections.appRules.filter(rule => rule.duckTrigger);
+  return <Section icon={<Volume2Icon size={18} />} title={t(payload, "duckingTitle", "Automatic ducking")} description={t(payload, "duckingDescription", "Lower other apps while a voice or video message plays")} anchor="ducking" styles={styles}>
+    <ToggleRow payload={payload} styles={styles} settingKey="useDucking" label={t(payload, "useDucking", "Duck other apps while a trigger app plays sound")} description={t(payload, "useDuckingDescription", "Telegram is added as a trigger the first time this is turned on.")} setSetting={setSetting} />
+    <Reveal open={enabled} className="bt-reveal-rows">
+      <div className={mergeClasses(styles.settingRow, "setting-row-polished")}>
+        <div className={styles.settingCopy}>
+          <Text weight="semibold">{t(payload, "duckingTriggersLabel", "Trigger apps")}</Text>
+          <Text className={styles.settingDescription} size={200}>{t(payload, "duckingTriggersHint", "Set in App rules: turn on \"Triggers ducking\" for an app, or \"Never duck\" to leave an app alone.")}</Text>
+        </div>
+        <div className={styles.ruleBadges}>
+          {triggers.length > 0
+            ? triggers.map(rule => <span className="chip-polished" key={rule.exeName}>{rule.displayName || rule.exeName}</span>)
+            : <Text size={200}>{t(payload, "duckingNoTriggers", "No trigger apps yet")}</Text>}
+        </div>
+      </div>
+      <RangeRow payload={payload} styles={styles} label={t(payload, "duckingLevel", "Ducked volume")} description={t(payload, "duckingLevelHint", "Share of each app's own volume while ducked. 20% means 80% quieter.")} value={Number(payload.values.duckingLevelPercent)} min={0} max={100} suffix="%" onCommit={value => setSetting("duckingLevelPercent", value)} />
+      <RangeRow payload={payload} styles={styles} label={t(payload, "duckingThreshold", "Sensitivity threshold")} description={t(payload, "duckingThresholdHint", "Peak level the trigger app must exceed. Raise it if quiet sounds start ducking.")} value={Number(payload.values.duckingThresholdPercent)} min={1} max={50} suffix="%" onCommit={value => setSetting("duckingThresholdPercent", value)} />
+      <RangeRow payload={payload} styles={styles} label={t(payload, "duckingMinDuration", "Minimum sound length")} description={t(payload, "duckingMinDurationHint", "Shorter sounds, such as notifications, never duck.")} value={Number(payload.values.duckingMinDurationMs)} min={100} max={3000} step={100} suffix=" ms" onCommit={value => setSetting("duckingMinDurationMs", value)} />
+      <RangeRow payload={payload} styles={styles} label={t(payload, "duckingReleaseDelay", "Restore after silence")} description={t(payload, "duckingReleaseDelayHint", "How long the trigger must stay quiet before volumes come back.")} value={Number(payload.values.duckingReleaseDelayMs)} min={200} max={10000} step={100} suffix=" ms" onCommit={value => setSetting("duckingReleaseDelayMs", value)} />
+      <RangeRow payload={payload} styles={styles} label={t(payload, "duckingFade", "Fade duration")} description={t(payload, "duckingFadeHint", "0 ms changes volume instantly.")} value={Number(payload.values.duckingFadeMs)} min={0} max={2000} step={50} suffix=" ms" onCommit={value => setSetting("duckingFadeMs", value)} />
+      <ToggleRow payload={payload} styles={styles} settingKey="duckingDeferToWindows" label={t(payload, "duckingDeferToWindows", "Hold off during calls when Windows ducks")} description={t(payload, "duckingDeferToWindowsHint", "Avoids lowering apps twice when Windows communications ducking is on.")} setSetting={setSetting} />
+      <ToggleRow payload={payload} styles={styles} settingKey="duckingIncludeSystemSounds" label={t(payload, "duckingIncludeSystemSounds", "Duck system sounds too")} setSetting={setSetting} />
+    </Reveal>
+  </Section>;
+}
+
+function RulesPage({ payload, styles, action, setSetting }: PageProps) {
   const [exeName, setExeName] = useState("");
   const [openRule, setOpenRule] = useState<string | null>(null);
   const [openFolder, setOpenFolder] = useState<string | null>(null);
@@ -792,6 +821,8 @@ function RulesPage({ payload, styles, action }: PageProps) {
     const parts: string[] = [];
     if (rule.hardMuted) parts.push(t(payload, "hardMute", "Keep muted"));
     if (rule.focusLost) parts.push(t(payload, "focusLostRule", "Focus lost"));
+    if (rule.duckTrigger) parts.push(t(payload, "duckingTriggerRule", "Triggers ducking"));
+    if (rule.duckExempt) parts.push(t(payload, "duckingExemptRule", "Never duck"));
     if (rule.volumeMode === 1) parts.push(`${rule.volumePercent}% · ${t(payload, "modeLaunch", "Set at launch")}`);
     if (rule.volumeMode === 2) parts.push(`${rule.volumePercent}% · ${t(payload, "modeLock", "Lock")}`);
     return parts;
@@ -800,6 +831,7 @@ function RulesPage({ payload, styles, action }: PageProps) {
   const toggleFolder = (key: string) => setOpenFolder(current => current === key ? null : key);
 
   return <>
+    <DuckingSection payload={payload} styles={styles} setSetting={setSetting} />
     <Section icon={<ListChecksIcon size={18} />} title={t(payload, "appRules", "Application rules")} description={t(payload, "appRulesDescription", "Persistent mute and volume behavior per app.")} anchor="rules" styles={styles}>
       <div className={mergeClasses(styles.actionRow, "bt-add-row")}>
         <Input className={styles.controlGrow} value={exeName} onChange={(_, data) => setExeName(data.value)} onKeyDown={event => { if (event.key === "Enter") add(); }} placeholder={t(payload, "appPlaceholder", "Application executable")} aria-label={t(payload, "appPlaceholder", "Application executable")} />
@@ -832,6 +864,14 @@ function RulesPage({ payload, styles, action }: PageProps) {
                   <label className={`${styles.settingRow} setting-row-polished`} htmlFor={`rule-focus-${rule.exeName}`}>
                     <div className={styles.settingCopy}><Text weight="semibold">{t(payload, "focusLostRule", "Focus lost")}</Text></div>
                     <Switch id={`rule-focus-${rule.exeName}`} checked={rule.focusLost} aria-label={t(payload, "focusLostRule", "Focus lost")} onChange={(_, data) => action("appRuleUpdate", { exeName: rule.exeName, focusLost: data.checked })} />
+                  </label>
+                  <label className={`${styles.settingRow} setting-row-polished`} htmlFor={`rule-duck-trigger-${rule.exeName}`}>
+                    <div className={styles.settingCopy}><Text weight="semibold">{t(payload, "duckingTriggerRule", "Triggers ducking")}</Text></div>
+                    <Switch id={`rule-duck-trigger-${rule.exeName}`} checked={rule.duckTrigger} aria-label={t(payload, "duckingTriggerRule", "Triggers ducking")} onChange={(_, data) => action("appRuleUpdate", { exeName: rule.exeName, duckTrigger: data.checked, ...(data.checked ? { duckExempt: false } : {}) })} />
+                  </label>
+                  <label className={`${styles.settingRow} setting-row-polished`} htmlFor={`rule-duck-exempt-${rule.exeName}`}>
+                    <div className={styles.settingCopy}><Text weight="semibold">{t(payload, "duckingExemptRule", "Never duck")}</Text></div>
+                    <Switch id={`rule-duck-exempt-${rule.exeName}`} checked={rule.duckExempt} disabled={rule.duckTrigger} aria-label={t(payload, "duckingExemptRule", "Never duck")} onChange={(_, data) => action("appRuleUpdate", { exeName: rule.exeName, duckExempt: data.checked })} />
                   </label>
                   <div className={styles.settingRow}>
                     <div className={styles.settingCopy}><Text weight="semibold">{t(payload, "volumeBehavior", "Volume behavior")}</Text></div>
